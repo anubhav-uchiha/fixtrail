@@ -7,8 +7,8 @@ type Bug = {
 
 function WelcomeCard(props: { count: number }) {
   return (
-    <section>
-      <h2>Welcome, developer!</h2>
+    <section className="mb-4">
+      <h2 className="text-xl font-bold">Welcome, developer!</h2>
       <p>Total bugs: {props.count}</p>
       <p>We will build something useful.</p>
     </section>
@@ -17,19 +17,19 @@ function WelcomeCard(props: { count: number }) {
 
 function ProjectHeader(props: { description: string }) {
   return (
-    <section>
-      <h1>FixTrail</h1>
-      <p>{props.description}</p>
+    <section className="mb-4">
+      <h1 className="text-3xl font-bold">FixTrail</h1>
+      <p className="text-sm text-slate-300">{props.description}</p>
     </section>
   );
 }
 
 function BugCard(props: { title: string; project: string; status: string }) {
   return (
-    <section>
-      <h3>{props.title}</h3>
-      <p>Project: {props.project}</p>
-      <p>Status: {props.status}</p>
+    <section className="bg-slate-800 text-slate-100 p-8 rounded-lg">
+      <h3 className="text-lg font-bold">{props.title}</h3>
+      <p className="text-sm text-slate-300">Project: {props.project}</p>
+      <p className="text-base">Status: {props.status}</p>
     </section>
   );
 }
@@ -64,12 +64,14 @@ export default function Home() {
   ];
   const count = bugs.length;
   return (
-    <main>
+    <main className="max-w-4xl mx-auto p-4">
       <ProjectHeader description="A journal for bugs and their fixes" />
       <WelcomeCard count={count} />
-      {bugs.length === 0
-        ? "No bugs recorded yet."
-        : bugs.map((bug) => (
+      {bugs.length === 0 ? (
+        "No bugs recorded yet."
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
+          {bugs.map((bug) => (
             <BugCard
               key={bug.id}
               title={bug.title}
@@ -77,6 +79,8 @@ export default function Home() {
               status={bug.status}
             />
           ))}
+        </div>
+      )}
     </main>
   );
 }
