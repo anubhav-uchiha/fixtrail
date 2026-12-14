@@ -1,15 +1,21 @@
+type BugStatus = "Open" | "Resolved";
+
+type BugPriority = "High" | "Medium" | "Low";
+
 type Bug = {
   id: string;
   title: string;
   project: string;
-  status: string;
+  status: BugStatus;
+  priority: BugPriority;
 };
 
-function WelcomeCard(props: { count: number }) {
+function WelcomeCard(props: { count: number; countOpenBug: number }) {
   return (
     <section className="mb-4">
       <h2 className="text-xl font-bold">Welcome, developer!</h2>
       <p>Total bugs: {props.count}</p>
+      <p>Open bugs: {props.countOpenBug}</p>
       <p>We will build something useful.</p>
     </section>
   );
@@ -24,14 +30,30 @@ function ProjectHeader(props: { description: string }) {
   );
 }
 
-function BugCard(props: { title: string; project: string; status: string }) {
+function BugCard(props: {
+  title: string;
+  project: string;
+  status: BugStatus;
+  priority: BugPriority;
+}) {
   return (
     <section className="bg-slate-800 text-slate-100 p-8 rounded-lg">
       <h3 className="text-lg font-bold">{props.title}</h3>
       <p className="text-sm text-slate-300">Project: {props.project}</p>
       <p className="text-base">Status: {props.status}</p>
+      <p className="text-base">Priority: {props.priority}</p>
     </section>
   );
+}
+
+function countBugsByStatus(items: Bug[], targetStatus: BugStatus): number {
+  let count = 0;
+  for (const item of items) {
+    if (item.status === targetStatus) {
+      count = count + 1;
+    }
+  }
+  return count;
 }
 
 export default function Home() {
@@ -42,45 +64,56 @@ export default function Home() {
       title: "Login button does not respond",
       project: "Customer Portal",
       status: "Open",
+      priority: "High",
     },
     {
       id: "bug-2",
       title: "Search button does not respond",
       project: "Admin Dashboard",
       status: "Resolved",
+      priority: "Medium",
     },
     {
       id: "bug-3",
       title: "Profile image does not load",
       project: "Social Media",
       status: "Open",
+      priority: "Low",
     },
     {
       id: "bug-4",
       title: "Description of the product not loading",
       project: "Blinkit",
       status: "Open",
+      priority: "High",
     },
   ];
+  const openBugs = bugs.filter((bug) => bug.status === "Open");
+  const countOpenBugs = openBugs.length;
   const count = bugs.length;
   return (
     <main className="max-w-4xl mx-auto p-4">
       <ProjectHeader description="A journal for bugs and their fixes" />
-      <WelcomeCard count={count} />
-      {bugs.length === 0 ? (
-        "No bugs recorded yet."
+      <WelcomeCard count={count} countOpenBug={countOpenBugs} />
+      {openBugs.length === 0 ? (
+        "No open bugs."
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
-          {bugs.map((bug) => (
+          {openBugs.map((bug) => (
             <BugCard
               key={bug.id}
               title={bug.title}
               project={bug.project}
               status={bug.status}
+              priority={bug.priority}
             />
           ))}
         </div>
       )}
+
+      <p>Resolved bugs: {countBugsByStatus(bugs, "Resolved")}</p>
+      <p>Open bugs: {countBugsByStatus(bugs, "Open")}</p>
+      <p>Empty bugs: {countBugsByStatus([], "Open")}</p>
     </main>
   );
 }
