@@ -56,12 +56,33 @@ function countBugsByStatus(items: Bug[], targetStatus: BugStatus): number {
   return count;
 }
 
+function buildBugPrompt(bug: Bug): string {
+  return `Help a beginner developer investigate this bug.
+
+Reported details:
+Title: ${bug.title}
+Project: ${bug.project}
+Status: ${bug.status}
+Priority: ${bug.priority}
+
+Instructions:
+Treat these details as reported facts.
+Label possible causes as hypotheses, not confirmed causes.
+Do not invent logs, source code, or investigation results.
+
+Respond using these three sections:
+1. Summary: Briefly describe the reported issue.
+2. Missing information: List details needed to investigate.
+3. Suggested checks: Suggest practical steps to investigate possible causes.`;
+}
+
 export default function Home() {
   // const bugs: Bug[]=[];
   const bugs: Bug[] = [
     {
       id: "bug-1",
-      title: "Login button does not respond",
+      // title: "Login button does not respond",
+      title: "In Registation form term and condition check box is not working",
       project: "Customer Portal",
       status: "Open",
       priority: "High",
@@ -88,6 +109,7 @@ export default function Home() {
       priority: "High",
     },
   ];
+
   const openBugs = bugs.filter((bug) => bug.status === "Open");
   const countOpenBugs = openBugs.length;
   const count = bugs.length;
@@ -114,6 +136,13 @@ export default function Home() {
       <p>Resolved bugs: {countBugsByStatus(bugs, "Resolved")}</p>
       <p>Open bugs: {countBugsByStatus(bugs, "Open")}</p>
       <p>Empty bugs: {countBugsByStatus([], "Open")}</p>
+
+      <h3 className="text-lg font-bold">Bug investigation prompt</h3>
+      {bugs.length > 0 ? (
+        <pre className="whitespace-pre-wrap">{buildBugPrompt(bugs[0])}</pre>
+      ) : (
+        <p>Add a bug to prepare a prompt.</p>
+      )}
     </main>
   );
 }
