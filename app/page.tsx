@@ -1,6 +1,16 @@
+"use client";
+import { useState } from "react";
+
 type BugStatus = "Open" | "Resolved";
 
 type BugPriority = "High" | "Medium" | "Low";
+
+type BugFilter = "All" | "Open" | "Resolved";
+
+type FilterCardProps = {
+  selectedFilter: BugFilter;
+  setSelectedFilter: (filter: BugFilter) => void;
+};
 
 type Bug = {
   id: string;
@@ -17,6 +27,32 @@ function WelcomeCard(props: { count: number; countOpenBug: number }) {
       <p>Total bugs: {props.count}</p>
       <p>Open bugs: {props.countOpenBug}</p>
       <p>We will build something useful.</p>
+    </section>
+  );
+}
+
+function FilterCard({ selectedFilter, setSelectedFilter }: FilterCardProps) {
+  return (
+    <section className="grid grid-cols-3 gap-2">
+      <button
+        type="button"
+        className={`border p-2 rounded-lg ${selectedFilter === "All" ? "bg-violet-600 text-white" : "bg-slate-800 text-slate-100"}`}
+        onClick={() => setSelectedFilter("All")}
+      >
+        All
+      </button>
+      <button
+        className={`border p-2 rounded-lg ${selectedFilter === "Open" ? "bg-violet-600 text-white" : "bg-slate-800 text-slate-100"}`}
+        onClick={() => setSelectedFilter("Open")}
+      >
+        Open
+      </button>
+      <button
+        className={`border p-2 rounded-lg ${selectedFilter === "Resolved" ? "bg-violet-600 text-white" : "bg-slate-800 text-slate-100"}`}
+        onClick={() => setSelectedFilter("Resolved")}
+      >
+        Resolved
+      </button>
     </section>
   );
 }
@@ -77,6 +113,7 @@ Respond using these three sections:
 }
 
 export default function Home() {
+  const [selectedFilter, setSelectedFilter] = useState<BugFilter>("All");
   // const bugs: Bug[]=[];
   const bugs: Bug[] = [
     {
@@ -113,15 +150,25 @@ export default function Home() {
   const openBugs = bugs.filter((bug) => bug.status === "Open");
   const countOpenBugs = openBugs.length;
   const count = bugs.length;
+  const visibleBugs =
+    selectedFilter === "All"
+      ? bugs
+      : bugs.filter((bug) => bug.status === selectedFilter);
   return (
     <main className="max-w-4xl mx-auto p-4">
       <ProjectHeader description="A journal for bugs and their fixes" />
       <WelcomeCard count={count} countOpenBug={countOpenBugs} />
-      {openBugs.length === 0 ? (
-        "No open bugs."
+      <FilterCard
+        selectedFilter={selectedFilter}
+        setSelectedFilter={setSelectedFilter}
+      />
+      <p>Selected filter: {selectedFilter}</p>
+      <p>Showing: {visibleBugs.length}</p>
+      {visibleBugs.length === 0 ? (
+        "No bugs match this filter."
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
-          {openBugs.map((bug) => (
+          {visibleBugs.map((bug) => (
             <BugCard
               key={bug.id}
               title={bug.title}
