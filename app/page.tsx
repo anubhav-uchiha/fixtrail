@@ -114,6 +114,7 @@ Respond using these three sections:
 
 export default function Home() {
   const [selectedFilter, setSelectedFilter] = useState<BugFilter>("All");
+  const [searchQuery, setSearchQuery] = useState("");
   // const bugs: Bug[]=[];
   const bugs: Bug[] = [
     {
@@ -150,25 +151,41 @@ export default function Home() {
   const openBugs = bugs.filter((bug) => bug.status === "Open");
   const countOpenBugs = openBugs.length;
   const count = bugs.length;
+
   const visibleBugs =
     selectedFilter === "All"
       ? bugs
       : bugs.filter((bug) => bug.status === selectedFilter);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const searchBugs = visibleBugs.filter((bug) =>
+    bug.title.toLowerCase().includes(normalizedQuery),
+  );
+  const searchCount = searchBugs.length;
   return (
     <main className="max-w-4xl mx-auto p-4">
       <ProjectHeader description="A journal for bugs and their fixes" />
       <WelcomeCard count={count} countOpenBug={countOpenBugs} />
+      <label htmlFor="search">Search bugs by title: </label>
+      <input
+        id="search"
+        type="text"
+        value={searchQuery}
+        onChange={(event) => setSearchQuery(event.target.value)}
+        className="border p-2 rounded-lg bg-slate-800 text-white"
+      />
+
+      <p>Search query: {searchQuery}</p>
       <FilterCard
         selectedFilter={selectedFilter}
         setSelectedFilter={setSelectedFilter}
       />
       <p>Selected filter: {selectedFilter}</p>
-      <p>Showing: {visibleBugs.length}</p>
-      {visibleBugs.length === 0 ? (
+      <p>Showing: {searchCount}</p>
+      {searchBugs.length === 0 ? (
         "No bugs match this filter."
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 ">
-          {visibleBugs.map((bug) => (
+          {searchBugs.map((bug) => (
             <BugCard
               key={bug.id}
               title={bug.title}
