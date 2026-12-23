@@ -67,10 +67,12 @@ function ProjectHeader(props: { description: string }) {
 }
 
 function BugCard(props: {
+  id: string;
   title: string;
   project: string;
   status: BugStatus;
   priority: BugPriority;
+  onSelect: (bugId: string) => void;
 }) {
   return (
     <section className="bg-slate-800 text-slate-100 p-8 rounded-lg">
@@ -78,6 +80,12 @@ function BugCard(props: {
       <p className="text-sm text-slate-300">Project: {props.project}</p>
       <p className="text-base">Status: {props.status}</p>
       <p className="text-base">Priority: {props.priority}</p>
+      <button
+        className="bg-violet-600 text-white p-2 rounded-lg"
+        onClick={() => props.onSelect(props.id)}
+      >
+        Prepare prompt
+      </button>
     </section>
   );
 }
@@ -112,9 +120,15 @@ Respond using these three sections:
 3. Suggested checks: Suggest practical steps to investigate possible causes.`;
 }
 
+function findBugById(items: Bug[], bugId: string): Bug | undefined {
+  const bugById = items.find((bug) => bug.id === bugId);
+  return bugById;
+}
+
 export default function Home() {
   const [selectedFilter, setSelectedFilter] = useState<BugFilter>("All");
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedBugId, setSelectedBugId] = useState("");
   // const bugs: Bug[]=[];
   const bugs: Bug[] = [
     {
@@ -148,6 +162,7 @@ export default function Home() {
     },
   ];
 
+  const selectedBug = findBugById(bugs, selectedBugId);
   const openBugs = bugs.filter((bug) => bug.status === "Open");
   const countOpenBugs = openBugs.length;
   const count = bugs.length;
@@ -181,6 +196,7 @@ export default function Home() {
       />
       <p>Selected filter: {selectedFilter}</p>
       <p>Showing: {searchCount}</p>
+      <p>Selected bug ID: {selectedBugId}</p>
       {searchBugs.length === 0 ? (
         "No bugs match this filter."
       ) : (
@@ -188,10 +204,12 @@ export default function Home() {
           {searchBugs.map((bug) => (
             <BugCard
               key={bug.id}
+              id={bug.id}
               title={bug.title}
               project={bug.project}
               status={bug.status}
               priority={bug.priority}
+              onSelect={setSelectedBugId}
             />
           ))}
         </div>
@@ -202,10 +220,10 @@ export default function Home() {
       <p>Empty bugs: {countBugsByStatus([], "Open")}</p>
 
       <h3 className="text-lg font-bold">Bug investigation prompt</h3>
-      {bugs.length > 0 ? (
-        <pre className="whitespace-pre-wrap">{buildBugPrompt(bugs[0])}</pre>
+      {selectedBug ? (
+        <pre className="whitespace-pre-wrap">{buildBugPrompt(selectedBug)}</pre>
       ) : (
-        <p>Add a bug to prepare a prompt.</p>
+        <p>Select a bug to prepare its prompt.</p>
       )}
     </main>
   );
