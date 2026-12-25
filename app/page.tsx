@@ -130,7 +130,7 @@ export default function Home() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedBugId, setSelectedBugId] = useState("");
   // const bugs: Bug[]=[];
-  const bugs: Bug[] = [
+  const [bugs, setBugs] = useState<Bug[]>([
     {
       id: "bug-1",
       // title: "Login button does not respond",
@@ -160,7 +160,11 @@ export default function Home() {
       status: "Open",
       priority: "High",
     },
-  ];
+  ]);
+
+  const [newTitle, setNewTitle] = useState("");
+  const [newProject, setNewProject] = useState("");
+  const [formError, setFormError] = useState("");
 
   const selectedBug = findBugById(bugs, selectedBugId);
   const openBugs = bugs.filter((bug) => bug.status === "Open");
@@ -176,10 +180,63 @@ export default function Home() {
     bug.title.toLowerCase().includes(normalizedQuery),
   );
   const searchCount = searchBugs.length;
+
+  function handleAddBug(): void {
+    const cleanTitle = newTitle.trim();
+    const cleanProject = newProject.trim();
+    if (cleanTitle === "" || cleanProject === "") {
+      setFormError("Please enter valid Title and project details");
+      return;
+    }
+    setFormError("");
+    const newBug: Bug = {
+      id: crypto.randomUUID(),
+      title: cleanTitle,
+      project: cleanProject,
+      status: "Open",
+      priority: "Medium",
+    };
+
+    setBugs((previousBugs) => [...previousBugs, newBug]);
+    setNewTitle("");
+    setNewProject("");
+  }
   return (
     <main className="max-w-4xl mx-auto p-4">
       <ProjectHeader description="A journal for bugs and their fixes" />
       <WelcomeCard count={count} countOpenBug={countOpenBugs} />
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          handleAddBug();
+        }}
+      >
+        <label htmlFor="bug-title">Bug Title: </label>
+        <input
+          type="text"
+          id="bug-title"
+          value={newTitle}
+          onChange={(event) => setNewTitle(event.target.value)}
+          className="border p-2 rounded-lg bg-slate-800 text-white"
+        />
+        <label htmlFor="project">Project: </label>
+        <input
+          type="text"
+          id="project"
+          value={newProject}
+          onChange={(event) => setNewProject(event.target.value)}
+          className="border p-2 rounded-lg bg-slate-800 text-white"
+        />
+        <button
+          type="submit"
+          className="bg-violet-600 text-white p-2 rounded-lg"
+        >
+          Add Bug
+        </button>
+        <p className="text-red-300">{formError}</p>
+      </form>
+      <p>Title preview: {newTitle}</p>
+      <p>Project preview: {newProject}</p>
       <label htmlFor="search">Search bugs by title: </label>
       <input
         id="search"
